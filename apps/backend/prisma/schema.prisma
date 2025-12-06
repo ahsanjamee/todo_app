@@ -10,8 +10,66 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model User {
-  id    String  @id @default(auto()) @map("_id") @db.ObjectId
-  email String  @unique
-  name  String?
+enum TodoStatus {
+  IN_PROGRESS
+  DONE
+  FOR_REVIEW
 }
+
+model User {
+  id        String           @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  email     String           @unique
+  name      String?
+  password  String
+  
+  todos     Todo[]           @relation("UserTodos")
+  tokens    JWTTokenEntity[]
+}
+
+model JWTTokenEntity {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  token     String       @unique
+  type      JWTTokenType
+  expiresAt DateTime?
+
+  user      User @relation(fields: [userId], references: [id])
+  userId    String     @db.ObjectId
+  isActive  Boolean    @default(true)
+  isDeleted Boolean    @default(false)
+}
+
+enum JWTTokenType {
+  ACCESS
+  REFRESH
+}
+
+model Todo {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  title String
+  description String?
+  status TodoStatus @default(IN_PROGRESS)
+
+  userId String @db.ObjectId @map("user_id")
+  user User @relation("UserTodos", fields: [userId], references: [id])
+  history History[] @relation("TodoHistory")
+}
+
+model History {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  todoId String @db.ObjectId @map("todo_id")
+  todo Todo @relation("TodoHistory", fields: [todoId], references: [id])
+  status TodoStatus
+}
+
