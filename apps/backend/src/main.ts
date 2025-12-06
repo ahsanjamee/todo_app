@@ -1,5 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { ConfigService } from './config/config.service';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -10,11 +12,24 @@ async function bootstrap() {
     credentials: true,
   });
 
-  const port = process.env.PORT || 3000;
-  await app.listen(port);
+  const configService = app.get(ConfigService);
+  const port = configService.values.port ?? 3000;
 
-  console.log(`🚀 Backend running on http://localhost:${port}`);
+  const config = new DocumentBuilder()
+    .setTitle('Todo App API')
+    .setDescription('Todo App API')
+    .setVersion('1.0')
+    .build();
+
+  const doc = SwaggerModule.createDocument(app, config);
+  SwaggerModule.setup('api', app, doc);
+
+  await app.listen(port, '127.0.0.1');
+
+  const url = await app.getUrl();
+
+  console.log(`Swagger documentation available at ${url}/api`);
+  console.log(`Backend running on ${url}`);
 }
-
 bootstrap();
 
