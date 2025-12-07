@@ -15,7 +15,7 @@ const setupSwagger = async (app: NestExpressApplication, _config: ConfigService)
     },
     servers: [
       {
-        url: 'http://localhost:3000',
+        url: 'http://127.0.0.1:3000',
         description: 'Todo App API',
       },
     ],
@@ -26,6 +26,7 @@ const setupSwagger = async (app: NestExpressApplication, _config: ConfigService)
         bearerFormat: 'JWT',
       },
     },
+    decompose: true,
   });
 
   SwaggerModule.setup('api', app, document as any, {
