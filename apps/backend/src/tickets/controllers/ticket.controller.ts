@@ -7,9 +7,7 @@ import {
   UpdateTicketDTO, 
   TicketResponseDTO, 
   TicketsListResponseDTO,
-  TicketHistoryListResponseDTO,
-  ReorderTicketsDTO,
-  ReorderTicketsResponseDTO
+  TicketHistoryListResponseDTO
 } from "../dto/ticket.dto";
 import { JwtAuthGuard } from "src/user/guards/jwt-auth.guard";
 import { UserId } from "src/common";
@@ -35,14 +33,6 @@ export class TicketController {
     @TypedQuery() query: { categoryId?: string }
   ): Promise<TicketsListResponseDTO> {
     return this.ticketService.getTickets(userId, query.categoryId);
-  }
-
-  @TypedRoute.Patch('reorder')
-  async reorderTickets(
-    @UserId() userId: string,
-    @TypedBody() body: ReorderTicketsDTO
-  ): Promise<ReorderTicketsResponseDTO> {
-    return this.ticketService.reorderTickets(userId, body);
   }
 
   @TypedRoute.Get(':id')

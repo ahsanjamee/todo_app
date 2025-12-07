@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -11,8 +10,6 @@ import {
   TicketResponseDTO,
   TicketsListResponseDTO,
   TicketHistoryListResponseDTO,
-  ReorderTicketsDTO,
-  ReorderTicketsResponseDTO,
 } from "../dto/ticket.dto";
 
 @Injectable()
@@ -39,13 +36,13 @@ export class TicketService {
       where: { categoryId: dto.categoryId },
       orderBy: { order: "desc" },
     });
-    dto.order = lastTicket ? lastTicket.order + 1 : 0;
+    const order = lastTicket ? lastTicket.order + 1 : 0;
 
     const ticket = await this.prisma.ticket.create({
       data: {
         title: dto.title,
         description: dto.description,
-        order: dto.order,
+        order,
         userId,
         categoryId: dto.categoryId,
       },
@@ -180,7 +177,6 @@ export class TicketService {
         ...(dto.title && { title: dto.title }),
         ...(dto.description !== undefined && { description: dto.description }),
         ...(dto.categoryId && { categoryId: dto.categoryId }),
-        ...(dto.order !== undefined && { order: dto.order }),
       },
     });
   }
@@ -232,73 +228,5 @@ export class TicketService {
     ]);
 
     return { history, total };
-  }
-
-  async reorderTickets(
-    userId: string,
-    dto: ReorderTicketsDTO
-  ): Promise<ReorderTicketsResponseDTO> {
-    const ticketIds = dto.updates.map((u) => u.id);
-    const tickets = await this.prisma.ticket.findMany({
-      where: { id: { in: ticketIds } },
-    });
-
-    if (tickets.length !== ticketIds.length) {
-      throw new NotFoundException("One or more tickets not found");
-    }
-
-    const unauthorizedTicket = tickets.find((t) => t.userId !== userId);
-    if (unauthorizedTicket) {
-      throw new ForbiddenException(
-        "You do not have access to one or more tickets"
-      );
-    }
-
-    const categoryIds = [...new Set(dto.updates.map((u) => u.categoryId))];
-    const categories = await this.prisma.category.findMany({
-      where: { id: { in: categoryIds } },
-    });
-
-    if (categories.length !== categoryIds.length) {
-      throw new NotFoundException("One or more categories not found");
-    }
-
-    const unauthorizedCategory = categories.find((c) => c.userId !== userId);
-    if (unauthorizedCategory) {
-      throw new ForbiddenException(
-        "You do not have access to one or more categories"
-      );
-    }
-
-    const historyEntries = [];
-    for (const update of dto.updates) {
-      const ticket = tickets.find((t) => t.id === update.id);
-      if (ticket && ticket.categoryId !== update.categoryId) {
-        historyEntries.push({
-          ticketId: update.id,
-          changeType: "CATEGORY" as const,
-          field: "categoryId",
-          oldValue: ticket.categoryId,
-          newValue: update.categoryId,
-        });
-      }
-    }
-
-    await this.prisma.$transaction([
-      ...dto.updates.map((update) =>
-        this.prisma.ticket.update({
-          where: { id: update.id },
-          data: {
-            categoryId: update.categoryId,
-            order: update.order,
-          },
-        })
-      ),
-      ...(historyEntries.length > 0
-        ? [this.prisma.ticketHistory.createMany({ data: historyEntries })]
-        : []),
-    ]);
-
-    return { updated: dto.updates.length };
   }
 }

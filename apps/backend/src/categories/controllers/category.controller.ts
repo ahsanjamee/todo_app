@@ -6,7 +6,9 @@ import {
   CreateCategoryDTO, 
   UpdateCategoryDTO, 
   CategoryResponseDTO, 
-  CategoriesListResponseDTO 
+  CategoriesListResponseDTO,
+  ReorderBoardDTO,
+  ReorderBoardResponseDTO
 } from "../dto/category.dto";
 import { JwtAuthGuard } from "src/user/guards/jwt-auth.guard";
 import { UserId } from "src/common";
@@ -29,6 +31,14 @@ export class CategoryController {
   @TypedRoute.Get()
   async getCategories(@UserId() userId: string): Promise<CategoriesListResponseDTO> {
     return this.categoryService.getCategories(userId);
+  }
+
+  @TypedRoute.Patch('reorder/board')
+  async reorderBoard(
+    @UserId() userId: string,
+    @TypedBody() body: ReorderBoardDTO
+  ): Promise<ReorderBoardResponseDTO> {
+    return this.categoryService.reorderBoard(userId, body);
   }
 
   @TypedRoute.Patch(':id')

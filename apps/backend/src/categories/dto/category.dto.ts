@@ -1,6 +1,6 @@
 import { Category, Ticket } from "@prisma/client";
 
-export type CreateCategoryDTO = Pick<Category, 'name'> & { order?: number };
+export type CreateCategoryDTO = Pick<Category, 'name'>;
 
 export type UpdateCategoryDTO = Partial<CreateCategoryDTO>;
 
@@ -13,4 +13,18 @@ export type CategoryWithTickets = Category & {
 export type CategoriesListResponseDTO = {
   categories: CategoryWithTickets[];
   total: number;
+};
+
+export type ReorderCategoryItem = {
+  id: string;
+  ticketIds: string[];
+};
+
+export type ReorderBoardDTO = {
+  categories: ReorderCategoryItem[];
+};
+
+export type ReorderBoardResponseDTO = {
+  categoriesUpdated: number;
+  ticketsUpdated: number;
 };
