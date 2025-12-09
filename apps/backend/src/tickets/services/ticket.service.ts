@@ -42,6 +42,7 @@ export class TicketService {
       data: {
         title: dto.title,
         description: dto.description,
+        deadline: dto.deadline,
         order,
         userId,
         categoryId: dto.categoryId,
@@ -165,6 +166,20 @@ export class TicketService {
       });
     }
 
+    if (dto.deadline !== undefined) {
+      const oldDeadline = ticket.deadline?.toISOString() || null;
+      const newDeadline = dto.deadline?.toISOString() || null;
+      if (oldDeadline !== newDeadline) {
+        historyEntries.push({
+          ticketId: id,
+          changeType: "DEADLINE" as const,
+          field: "deadline",
+          oldValue: oldDeadline,
+          newValue: newDeadline,
+        });
+      }
+    }
+
     if (historyEntries.length > 0) {
       await this.prisma.ticketHistory.createMany({
         data: historyEntries,
@@ -177,6 +192,7 @@ export class TicketService {
         ...(dto.title && { title: dto.title }),
         ...(dto.description !== undefined && { description: dto.description }),
         ...(dto.categoryId && { categoryId: dto.categoryId }),
+        ...(dto.deadline !== undefined && { deadline: dto.deadline }),
       },
     });
   }

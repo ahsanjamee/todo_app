@@ -1,17 +1,8 @@
-import { AxiosResponse } from 'axios';
-
-type SuccessResponse<T> = {
-	success: true;
-	data: T;
-	message: null;
-};
+import { AxiosError, AxiosResponse } from 'axios';
 
 type FailedResponse = {
-	success: false;
 	message: string;
 };
-
-export type BaseResponse<T> = SuccessResponse<T> | FailedResponse;
 
 class ApiError extends Error {
 	constructor(message: string) {
@@ -20,18 +11,20 @@ class ApiError extends Error {
 	}
 }
 
-export const processResponse = async <T>(fn: () => Promise<AxiosResponse<BaseResponse<T>>>, fallback?: T) => {
+export const processResponse = async <T>(fn: () => Promise<AxiosResponse<T>>): Promise<T> => {
 	try {
 		const res = await fn();
 
-		if (res.data.success) {
-			return res.data.data;
+		if (res.status >= 200 && res.status < 300) {
+			return res.data;
 		}
 
-		throw new ApiError(res.data.message);
+		throw new ApiError((res.data as FailedResponse)?.message || 'Request failed');
 	} catch (error) {
-		if (fallback) {
-			return fallback;
+
+		if (error instanceof AxiosError) {
+			const message = error.response?.data?.message || error.message;
+			throw new ApiError(message);
 		}
 
 		if (error instanceof ApiError) {

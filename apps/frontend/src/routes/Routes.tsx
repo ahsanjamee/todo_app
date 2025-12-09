@@ -1,19 +1,111 @@
-import App from "@/App"
-import ErrorBoundaryPage from "@/Error/ErrorBoundaryPage"
-import { ErrorBoundary } from "react-error-boundary"
-import { createBrowserRouter, RouterProvider } from "react-router-dom"
+import App from "@/App";
+import ErrorBoundaryPage from "@/Error/ErrorBoundaryPage";
+import { useAuthStore } from "@/store/authStore";
+import { Loader } from "@mantine/core";
+import { FC, lazy, PropsWithChildren, Suspense, useEffect } from "react";
+import { ErrorBoundary } from "react-error-boundary";
+import {
+  createBrowserRouter,
+  RouterProvider,
+  useNavigate,
+} from "react-router-dom";
+
+type DefaultComponent = {
+  default: FC;
+};
+
+type LazyFactoryProps = {
+  factory: () => Promise<DefaultComponent>;
+  dontAllowWhileloggedIn?: boolean;
+};
+
+const DontAllowWhileLoggedIn: FC<PropsWithChildren> = ({ children }) => {
+  const navigate = useNavigate();
+
+  const isLoggedIn = useAuthStore((s) => s.isAuthenticated);
+
+  useEffect(() => {
+    if (isLoggedIn) {
+      navigate("/");
+    }
+  }, [isLoggedIn, navigate]);
+
+  return <>{children}</>;
+};
+
+const LazyFactory = ({ factory, dontAllowWhileloggedIn }: LazyFactoryProps) => {
+  const Component = lazy(factory);
+
+  const Wrapped = () => (
+    <ErrorBoundary FallbackComponent={ErrorBoundaryPage}>
+      {dontAllowWhileloggedIn ? (
+        <DontAllowWhileLoggedIn>
+          <Suspense fallback={<Loader />}>
+            <Component />
+          </Suspense>
+        </DontAllowWhileLoggedIn>
+      ) : (
+        <Suspense fallback={<Loader />}>
+          <Component />
+        </Suspense>
+      )}
+    </ErrorBoundary>
+  );
+
+  return Wrapped;
+};
+
+const Components = {
+  Login: LazyFactory({
+    factory: () =>
+      import("@/pages/auth/Login").then((m) => ({
+        default: m.Login,
+      })),
+    dontAllowWhileloggedIn: true,
+  }),
+
+  Register: LazyFactory({
+    factory: () =>
+      import("@/pages/auth/Register").then((m) => ({
+        default: m.Register,
+      })),
+    dontAllowWhileloggedIn: true,
+  }),
+};
 
 export const Routes = () => {
-    const router = createBrowserRouter([
+  const router = createBrowserRouter([
+    {
+      path: "/",
+      element: (
+        <ErrorBoundary FallbackComponent={ErrorBoundaryPage}>
+          <App />
+        </ErrorBoundary>
+      ),
+      children: [
+        // element: 
         {
-            path: '/',
-            element: (
-                <ErrorBoundary FallbackComponent={ErrorBoundaryPage}>
-                  <App />
-                </ErrorBoundary>
-              ),
+            children: [
+                {
+                    path: '/dashboard',
+                }
+            ]
         }
-    ])
+      ]
+    },
+    {
+      path: "/login",
+      Component: Components.Login,
+    },
+    {
+      path: "/register",
+      Component: Components.Register,
+    },
+    {
+        path: '*',
+        element: <ErrorBoundaryPage error={new Error('Page Not Found')} resetErrorBoundary={() => {}} />,
+      },
+  ]);
 
-    return <RouterProvider router={router} />;
+  return <RouterProvider router={router} />;
 };

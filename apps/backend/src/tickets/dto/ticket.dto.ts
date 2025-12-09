@@ -1,6 +1,6 @@
 import { Ticket, TicketHistory } from "@prisma/client";
 
-export type CreateTicketDTO = Pick<Ticket, 'title' | 'description' | 'categoryId'>;
+export type CreateTicketDTO = Pick<Ticket, 'title' | 'description' | 'categoryId' | 'deadline'>;
 
 export type UpdateTicketDTO = Partial<CreateTicketDTO>;
 

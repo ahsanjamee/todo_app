@@ -67,6 +67,7 @@ model Ticket {
 
   title       String
   description String?
+  deadline    DateTime?
   order       Int      @default(0)
 
   userId      String   @db.ObjectId @map("user_id")
@@ -81,6 +82,7 @@ model Ticket {
 enum HistoryChangeType {
   TITLE
   DESCRIPTION
+  DEADLINE
   CATEGORY
   CREATED
 }
