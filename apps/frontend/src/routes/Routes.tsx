@@ -26,7 +26,7 @@ const DontAllowWhileLoggedIn: FC<PropsWithChildren> = ({ children }) => {
 
   useEffect(() => {
     if (isLoggedIn) {
-      navigate("/");
+      navigate("/board");
     }
   }, [isLoggedIn, navigate]);
 
@@ -71,6 +71,21 @@ const Components = {
       })),
     dontAllowWhileloggedIn: true,
   }),
+
+  AppLayoutlazy: LazyFactory({
+    factory: () => 
+        import("@/pages/layouts/AppLayout").then((m) => ({
+            default: m.AppLayout
+        }))
+  }),
+
+  BoardLazy: LazyFactory({
+    factory: () => 
+        import("@/pages/board/BoardIndex").then((m) => ({
+            default: m.BoardIndex
+        }))
+  })
+
 };
 
 export const Routes = () => {
@@ -83,11 +98,12 @@ export const Routes = () => {
         </ErrorBoundary>
       ),
       children: [
-        // element: 
         {
+            element: <Components.AppLayoutlazy/>,
             children: [
                 {
-                    path: '/dashboard',
+                    path: '/board',
+                    Component: Components.BoardLazy
                 }
             ]
         }

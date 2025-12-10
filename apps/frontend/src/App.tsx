@@ -1,19 +1,19 @@
 import { useAuthStore } from "./store/authStore";
-import { Navigate, Outlet } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 
 function App() {
   const { isAuthenticated } = useAuthStore();
+  const location = useLocation();
+
   if (!isAuthenticated) {
     return <Navigate to="/login" />;
   }
 
-  if (isAuthenticated) {
-    return <Navigate to="/dashboard" />;
+  if (isAuthenticated && location.pathname === "/") {
+    return <Navigate to="/board" replace />;
   }
 
-  return (
-    <Outlet />
-  );
+  return <Outlet />;
 }
 
 export default App;

@@ -27,22 +27,6 @@ export class TicketController {
     return this.ticketService.create(userId, body);
   }
 
-  @TypedRoute.Get()
-  async getTickets(
-    @UserId() userId: string,
-    @TypedQuery() query: { categoryId?: string }
-  ): Promise<TicketsListResponseDTO> {
-    return this.ticketService.getTickets(userId, query.categoryId);
-  }
-
-  @TypedRoute.Get(':id')
-  async getTicket(
-    @UserId() userId: string,
-    @TypedParam('id') id: string
-  ): Promise<TicketResponseDTO> {
-    return this.ticketService.getTicket(userId, id);
-  }
-
   @TypedRoute.Patch(':id')
   async update(
     @UserId() userId: string,

@@ -1,6 +1,7 @@
 import { Ticket, TicketHistory } from "@prisma/client";
+import { tags } from 'typia';
 
-export type CreateTicketDTO = Pick<Ticket, 'title' | 'description' | 'categoryId' | 'deadline'>;
+export type CreateTicketDTO = Pick<Ticket, 'title' | 'description' | 'categoryId'> & { deadline: string & tags.Format<'date-time'> };
 
 export type UpdateTicketDTO = Partial<CreateTicketDTO>;
 

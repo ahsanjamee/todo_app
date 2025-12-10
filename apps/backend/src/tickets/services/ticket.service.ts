@@ -62,44 +62,6 @@ export class TicketService {
     return ticket;
   }
 
-  async getTickets(
-    userId: string,
-    categoryId?: string
-  ): Promise<TicketsListResponseDTO> {
-    const where = {
-      userId,
-      ...(categoryId && { categoryId }),
-    };
-
-    const [tickets, total] = await Promise.all([
-      this.prisma.ticket.findMany({
-        where,
-        orderBy: { order: "asc" },
-        include: { category: true },
-      }),
-      this.prisma.ticket.count({ where }),
-    ]);
-
-    return { tickets, total };
-  }
-
-  async getTicket(userId: string, id: string): Promise<TicketResponseDTO> {
-    const ticket = await this.prisma.ticket.findUnique({
-      where: { id },
-      include: { category: true },
-    });
-
-    if (!ticket) {
-      throw new NotFoundException("Ticket not found");
-    }
-
-    if (ticket.userId !== userId) {
-      throw new ForbiddenException("You do not have access to this ticket");
-    }
-
-    return ticket;
-  }
-
   async updateTicket(
     userId: string,
     id: string,
@@ -167,8 +129,8 @@ export class TicketService {
     }
 
     if (dto.deadline !== undefined) {
-      const oldDeadline = ticket.deadline?.toISOString() || null;
-      const newDeadline = dto.deadline?.toISOString() || null;
+      const oldDeadline = ticket.deadline?.toString() || null;
+      const newDeadline = dto.deadline.toString() || null;
       if (oldDeadline !== newDeadline) {
         historyEntries.push({
           ticketId: id,

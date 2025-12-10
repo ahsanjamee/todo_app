@@ -60,7 +60,7 @@ export const createAuthAxios = ({
 		}
 
 		try {
-			const { data } = await axios.post<LoginResponse>('/auth/refresh/jwt-token', {
+			const { data } = await axios.post<LoginResponse>(`${instance.defaults.baseURL}/auth/refresh/jwt-token`, {
 				refreshToken: refreshToken,
 			});
 
