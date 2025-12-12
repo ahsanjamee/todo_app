@@ -1,6 +1,5 @@
 {
   "name": "todo-app",
-  "private": true,
   "scripts": {
     "dev": "turbo dev",
     "build": "turbo build",
@@ -8,7 +7,8 @@
     "dev:backend": "turbo dev --filter=backend",
     "dev:frontend": "turbo dev --filter=frontend",
     "build:backend": "turbo build --filter=backend",
-    "build:frontend": "turbo build --filter=frontend"
+    "build:frontend": "turbo build --filter=frontend",
+    "prisma:generate": "turbo run prisma"
   },
   "devDependencies": {
     "turbo": "^2.3.0"

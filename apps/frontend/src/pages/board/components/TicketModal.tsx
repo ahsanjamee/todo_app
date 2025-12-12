@@ -2,10 +2,11 @@ import { useEffect } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Modal, TextInput, Textarea, Button, Box, Loader, Text, Timeline, ScrollArea } from '@mantine/core';
-import { DatePickerInput } from '@mantine/dates';
+import { DateTimePicker } from '@mantine/dates';
 import { Clock, FileText, Calendar as CalendarIcon, Type, AlignLeft, FolderOpen } from 'lucide-react';
 import { ticketService } from '../service/ticket.service';
 import { ticketSchema, TicketFormType, Ticket, TicketHistory, HistoryChangeType } from '../types';
+import { queryClient } from '@/utils/reactQueryClient';
 
 type TicketModalProps = {
   opened: boolean;
@@ -39,7 +40,7 @@ export const TicketModal = ({ opened, onClose, categoryId, ticket }: TicketModal
         deadline: ticket.deadline || '',
       });
     } else {
-      form.reset({ title: '', description: '', deadline: undefined });
+      form.reset({ title: '', description: '', deadline: '' });
     }
   }, [ticket, form]);
 
@@ -61,6 +62,7 @@ export const TicketModal = ({ opened, onClose, categoryId, ticket }: TicketModal
         deadline: new Date(data.deadline as string).toISOString(),
       });
     }
+    queryClient.invalidateQueries({ queryKey: ['categories'] });
     handleClose();
   };
 
@@ -149,13 +151,16 @@ export const TicketModal = ({ opened, onClose, categoryId, ticket }: TicketModal
               name="deadline"
               control={form.control}
               render={({ field }) => (
-                <DatePickerInput
+                <DateTimePicker
                   label="Deadline"
                   placeholder="Select deadline"
                   withAsterisk
-                  value={field.value}
-                  onChange={field.onChange}
+                  value={field.value ? new Date(field.value) : null}
+                  onChange={(value: string | null) => field.onChange(value || '')}
                   error={form.formState.errors.deadline?.message}
+                  minDate={new Date()}
+                  valueFormat="YYYY-MM-DD hh:mm A"
+                  timePickerProps={{ format: '12h' }}
                 />
               )}
             />

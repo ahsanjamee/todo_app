@@ -100,6 +100,9 @@ export const ticketService = {
         return processResponse(() => axios.get<TicketHistoryListResponseDTO>(`/tickets/${id}/history`));
       },
       enabled: !!id,
+      staleTime: 0,
+      gcTime: 0,
+      
     });
   },
 };

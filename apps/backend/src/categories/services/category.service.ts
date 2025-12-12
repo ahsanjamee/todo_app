@@ -189,12 +189,24 @@ export class CategoryService {
         for (const ticketId of category.ticketIds) {
           const oldCategoryId = ticketCategoryMap.get(ticketId);
           if (oldCategoryId && oldCategoryId !== category.id) {
+            const oldCategory = await this.prisma.category.findUnique({
+              where: { id: oldCategoryId },
+            });
+            if (!oldCategory) {
+              throw new NotFoundException("Old category not found");
+            }
+            const newCategory = await this.prisma.category.findUnique({
+              where: { id: category.id },
+            });
+            if (!newCategory) {
+              throw new NotFoundException("New category not found");
+            }
             historyEntries.push({
               ticketId,
               changeType: "CATEGORY",
               field: "categoryId",
-              oldValue: oldCategoryId,
-              newValue: category.id,
+              oldValue: oldCategory.name,
+              newValue: newCategory.name,
             });
           }
         }

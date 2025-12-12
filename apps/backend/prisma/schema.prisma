@@ -22,6 +22,7 @@ model User {
   tickets    Ticket[]         @relation("UserTickets")
   categories Category[]       @relation("UserCategories")
   tokens     JWTTokenEntity[]
+  notifications Notification[] @relation("UserNotifications")
 }
 
 model JWTTokenEntity {
@@ -69,6 +70,7 @@ model Ticket {
   description String?
   deadline    DateTime?
   order       Int      @default(0)
+  isNotified  Boolean  @default(false)
 
   userId      String   @db.ObjectId @map("user_id")
   user        User     @relation("UserTickets", fields: [userId], references: [id])
@@ -99,4 +101,17 @@ model TicketHistory {
   field      String?
   oldValue   String?
   newValue   String?
+}
+
+model Notification {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  title       String
+  message     String
+  isSeen      Boolean  @default(false)
+  
+  userId      String   @db.ObjectId @map("user_id")
+  user        User     @relation("UserNotifications", fields: [userId], references: [id])
 }
