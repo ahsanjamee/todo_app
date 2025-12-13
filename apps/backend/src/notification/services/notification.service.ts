@@ -24,6 +24,10 @@ export class NotificationService {
         return notification;
     }
 
+    async sendUnseenNotificationCountToUser(userId: string, count: number) {
+        this.socketService.sendUnseenNotificationCountToUser(userId, count);
+    }
+
     async markAsSeen(userId: string, ids: string[]): Promise<boolean> {
         await this.prisma.notification.updateMany({
             where: { userId, id: { in: ids } },

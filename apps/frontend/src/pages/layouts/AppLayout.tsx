@@ -1,3 +1,4 @@
+import { NotificationBell } from "@/features/notifications/NotificationBell";
 import { useAuthStore } from "@/store/authStore";
 import { AppShell } from "@mantine/core";
 import { LogOutIcon } from "lucide-react";
@@ -22,6 +23,9 @@ export const AppLayout = () => {
           {getUserInitials()}
         </div>
         {getUserDisplayName()}
+        <div className="ml-4">
+          <NotificationBell />
+        </div>
         <div
           className="ml-4 cursor-pointer  hover:text-blue-500"
           onClick={() => onLogout()}

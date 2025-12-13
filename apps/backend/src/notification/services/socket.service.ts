@@ -18,6 +18,9 @@ interface AuthSocket extends Socket {
   userId?: string;
 }
 
+const NOTIFICATION_EVENT = 'NOTIFICATION';
+const UNSEEN_COUNT_EVENT = 'UNSEEN_COUNT';
+
 @Injectable()
 @WebSocketGateway({
   cors: {
@@ -76,53 +79,23 @@ export class SocketService
   async handleDisconnect(client: AuthSocket) {
     if (client.userId) {
       this.connectedUsers.delete(client.userId);
-      console.log(`User ${client.userId} disconnected socket ${client.id}`);
     }
   }
 
   sendNotificationToUser(userId: string, notification: Notification) {
     const socketId = this.connectedUsers.get(userId);
     if (!socketId) {
-      console.log(`User ${userId} is not connected`);
       return;
     }
-    this.server.to(socketId).emit('notification', notification);
+    this.server.to(socketId).emit(NOTIFICATION_EVENT, notification);
   }
 
-  @Cron(CronExpression.EVERY_30_MINUTES)
-  async sendPeriodicNotifications() {
-    console.log('Running periodic notification job...');
-
-    try {
-      // Get all users
-      const users = await this.prisma.user.findMany({
-        select: { id: true },
-      });
-
-      for (const user of users) {
-        // Create a periodic notification (you can customize this)
-        const notification = await this.prisma.notification.create({
-          data: {
-            userId: user.id,
-            title: 'Periodic Update',
-            message: 'This is a periodic notification to keep you updated.',
-            isSeen: false,
-          },
-        });
-
-        // Send via WebSocket if user is connected
-        if (this.connectedUsers.has(user.id)) {
-          this.sendNotificationToUser(user.id, notification);
-          console.log(`Periodic notification sent to user ${user.id}`);
-        } else {
-          console.log(`User ${user.id} is not connected, notification saved for later`);
-        }
-      }
-
-      console.log('Periodic notification job completed');
-    } catch (error) {
-      console.error(`Error in periodic notification job: ${error instanceof Error ? error.message : 'Unknown error'}`);
+  sendUnseenNotificationCountToUser(userId: string, count: number) {
+    const socketId = this.connectedUsers.get(userId);
+    if (!socketId) {
+      return;
     }
+    this.server.to(socketId).emit(UNSEEN_COUNT_EVENT, count);
   }
 }
 

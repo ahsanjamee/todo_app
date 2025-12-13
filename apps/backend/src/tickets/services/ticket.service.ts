@@ -148,14 +148,31 @@ export class TicketService {
       });
     }
 
+    const updateData: {
+      title?: string;
+      description?: string | null;
+      categoryId?: string;
+      deadline?: Date | null;
+      isNotified?: boolean;
+    } = {
+      ...(dto.title && { title: dto.title }),
+      ...(dto.description !== undefined && { description: dto.description }),
+      ...(dto.categoryId && { categoryId: dto.categoryId }),
+    };
+
+    if (dto.deadline !== undefined) {
+      const newDeadline = new Date(dto.deadline);
+      updateData.deadline = newDeadline;
+      
+      const oneHourFromNow = new Date(Date.now() + 60 * 60 * 1000);
+      if (newDeadline > oneHourFromNow) {
+        updateData.isNotified = false;
+      }
+    }
+
     return this.prisma.ticket.update({
       where: { id },
-      data: {
-        ...(dto.title && { title: dto.title }),
-        ...(dto.description !== undefined && { description: dto.description }),
-        ...(dto.categoryId && { categoryId: dto.categoryId }),
-        ...(dto.deadline !== undefined && { deadline: dto.deadline }),
-      },
+      data: updateData,
     });
   }
 
