@@ -8,8 +8,8 @@ build
 .turbo
 
 # Environment files
-.env.local
-.env.*.local
+/apps/frontend/.env
+/apps/backend/env.yaml
 
 # IDE
 .vscode
