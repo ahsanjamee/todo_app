@@ -56,3 +56,20 @@ export type TicketHistoryListResponseDTO = {
   history: TicketHistory[];
   total: number;
 };
+
+// dnd Types
+
+export type DragItemType = 'category' | 'ticket';
+
+export type DragItem = {
+  type: DragItemType;
+  id: string;
+  categoryId?: string;
+};
+
+export type DropPosition = 'before' | 'after';
+
+export type UseBoardProps = {
+  categories: Category[];
+  onReorder: (categories: Category[]) => void;
+};

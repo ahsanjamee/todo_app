@@ -19,6 +19,12 @@ export interface User {
     tickets: Ticket[];
 }
 
+
+export type LoginResponse = {
+    user: User;
+    accessToken: string;
+    refreshToken: string;
+}
 export interface AuthStore {
     isAuthenticated: boolean;
     accessToken: string;
@@ -29,10 +35,4 @@ export interface AuthStore {
     setRefreshToken: (refreshToken: string) => void;
     setUser: (user: User | null) => void;
     clearAuth: () => void;
-}
-
-export type LoginResponse = {
-    user: User;
-    accessToken: string;
-    refreshToken: string;
 }

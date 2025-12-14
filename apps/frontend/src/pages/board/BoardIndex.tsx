@@ -1,34 +1,63 @@
-import { useState } from 'react';
 import { Button, Loader } from '@mantine/core';
 import { Plus } from 'lucide-react';
-import { useQueryClient } from '@tanstack/react-query';
-import { categoryService } from './service/category.service';
-import { ticketService } from './service/ticket.service';
-import { Category, Ticket } from './types';
+import { useCallback, useEffect, useState } from 'react';
 import {
   CategoryCard,
   CategoryModal,
   TicketModal,
 } from './components';
+import { useBoardDragDrop } from './hooks/useBoardDragDrop';
+import { categoryService } from './service/category.service';
+import { ticketService } from './service/ticket.service';
+import { Category, Ticket } from './types';
 
 export const BoardIndex = () => {
-  const queryClient = useQueryClient();
 
-  // Modal states
   const [categoryModalOpen, setCategoryModalOpen] = useState(false);
   const [ticketModalOpen, setTicketModalOpen] = useState(false);
 
-  // Edit states
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
   const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
 
-  // Data fetching
+  const [localCategories, setLocalCategories] = useState<Category[]>([]);
+
   const { data, isLoading } = categoryService.getCategories();
   const { mutateAsync: deleteCategory, isPending: isDeletingCategory } = categoryService.delete();
   const { mutateAsync: deleteTicket, isPending: isDeletingTicket } = ticketService.delete();
+  const { mutateAsync: reorderBoard } = categoryService.reorderBoard();
 
-  // Category handlers
+  useEffect(() => {
+    if (data?.categories) {
+      setLocalCategories(data.categories);
+    }
+  }, [data?.categories]);
+
+  const handleReorder = useCallback(async (updatedCategories: Category[]) => {
+    setLocalCategories(updatedCategories);
+
+    const payload = {
+      categories: updatedCategories.map(cat => ({
+        id: cat.id,
+        ticketIds: cat.tickets.map(t => t.id),
+      })),
+    };
+
+    try {
+      await reorderBoard(payload);
+    } catch {
+      if (data?.categories) {
+        setLocalCategories(data.categories);
+      }
+    }
+  }, [reorderBoard, data?.categories]);
+
+  //hook
+  const dragDrop = useBoardDragDrop({
+    categories: localCategories,
+    onReorder: handleReorder,
+  });
+
   const handleOpenCreateCategory = () => {
     setSelectedCategory(null);
     setCategoryModalOpen(true);
@@ -41,7 +70,8 @@ export const BoardIndex = () => {
 
   const handleDeleteCategory = async (id: string) => {
     await deleteCategory(id);
-    queryClient.invalidateQueries({ queryKey: ['categories'] });
+    setLocalCategories(localCategories.filter(category => category.id !== id));
+    // queryClient.invalidateQueries({ queryKey: ['categories'] });
   };
 
   const handleCloseCategoryModal = () => {
@@ -49,7 +79,6 @@ export const BoardIndex = () => {
     setSelectedCategory(null);
   };
 
-  // Ticket handlers
   const handleOpenCreateTicket = (categoryId: string) => {
     setSelectedTicket(null);
     setSelectedCategoryId(categoryId);
@@ -64,7 +93,11 @@ export const BoardIndex = () => {
 
   const handleDeleteTicket = async (id: string) => {
     await deleteTicket(id);
-    queryClient.invalidateQueries({ queryKey: ['categories'] });
+    setLocalCategories(localCategories.map(category => ({
+      ...category,
+      tickets: category.tickets.filter(ticket => ticket.id !== id),
+    })));
+    // queryClient.invalidateQueries({ queryKey: ['categories'] });
   };
 
   const handleCloseTicketModal = () => {
@@ -81,12 +114,10 @@ export const BoardIndex = () => {
     );
   }
 
-  const categories: Category[] = data?.categories || [];
-
   return (
     <div className="h-full p-6">
       <div className="flex gap-4 overflow-x-auto pb-4 h-full" style={{ minWidth: 'max-content' }}>
-        {categories.map((category) => (
+        {localCategories.map((category) => (
           <CategoryCard
             key={category.id}
             category={category}
@@ -97,16 +128,15 @@ export const BoardIndex = () => {
             onDeleteTicket={handleDeleteTicket}
             isDeletingCategory={isDeletingCategory}
             isDeletingTicket={isDeletingTicket}
+            dragDrop={dragDrop}
           />
         ))}
 
-        {/* Add Category Button */}
         <div className="flex-shrink-0 w-[300px]">
           <Button w={'100%'} onClick={handleOpenCreateCategory} variant="outline" className='h-10! rounded-xl!' leftSection={<Plus size={16} />}>Add category</Button>
         </div>
       </div>
 
-      {/* Modals */}
       <CategoryModal
         opened={categoryModalOpen}
         onClose={handleCloseCategoryModal}

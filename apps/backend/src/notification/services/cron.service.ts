@@ -54,7 +54,7 @@ export class CronService {
 
         for (const user of users) {
             const unSeenCount = user._count.notifications;
-            console.log(`User ${user.id} has ${unSeenCount} unseen notifications`);
+            // console.log(`User ${user.id} has ${unSeenCount} unseen notifications`);
             await this.notificationService.sendUnseenNotificationCountToUser(user.id, unSeenCount);
         }
 

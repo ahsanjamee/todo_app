@@ -76,9 +76,7 @@ export const categoryService = {
       mutationFn: async (data: ReorderBoardDTO) => {
         return processResponse(() => axios.patch<ReorderBoardResponseDTO>('/categories/reorder/board', data));
       },
-      onSuccess: () => {
-        notifications.show({ message: 'Board reordered successfully', color: 'green' });
-      },
+      
       onError: (error) => {
         notifications.show({ message: error.message, color: 'red' });
       },
