@@ -1,0 +1,32 @@
+services:
+  mongodb:
+    container_name: mongodb-todo
+    image: mongo
+    command: --replSet rs0
+    ports:
+      - 27017:27017
+    volumes:
+      - 'mongodb_data:/data/db'
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
+      interval: 2s
+      timeout: 3s
+      retries: 5
+
+  mongo-init:
+    container_name: mongodb-todo-replica
+    image: mongo
+    restart: 'no'
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    command: >
+      mongosh --host mongodb:27017 --eval ' rs.initiate( {
+          _id : "rs0",
+          members: [
+            { _id: 0, host: "localhost:27017" }
+          ]
+      }) '
+
+volumes:
+  mongodb_data:
